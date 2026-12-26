@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir Narmada</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; margin: 0; padding: 12px; }
+  h1 { text-align: center; font-size: 18px; color: #1a73e8; margin: 5px 0 15px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .btn { padding: 16px 12px; font-size: 15px; font-weight: bold; border: none; border-radius: 10px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; text-align: left; }
+  .btn:active { background: #e0e0e0; transform: scale(0.98); }
+  .btn small { display: block; font-weight: normal; color: #555; font-size: 13px; margin-top: 4px; }
+  #cart { margin-top: 15px; background: #fff; padding: 15px; border-radius: 10px; min-height: 80px; }
+  .cart-title { font-weight: bold; margin: 0 0 8px; font-size: 15px; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+  .cart-item button { background: #ff4444; color: white; border: none; border-radius: 6px; padding: 4px 10px; font-weight: bold; cursor: pointer; }
+  #total { margin-top: 12px; text-align: right; font-size: 22px; font-weight: bold; color: #1a73e8; }
+  #wa-btn { display: none; width: 100%; margin-top: 15px; padding: 16px; background: #25D366; color: white; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; }
+  #wa-btn:active { background: #1ebe57; }
+  #clear-btn { width: 100%; margin-top: 10px; padding: 12px; background: #fff; color: #666; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>💧 KASIR AIR NARMADA</h1>
+<div class="grid" id="product-grid"></div>
+
+<div id="cart">
+  <p class="cart-title">🛒 Keranjang:</p>
+  <div id="cart-items"><p style="color:#999;font-size:13px;margin:0;">Belum ada item</p></div>
+  <div id="total">Rp 0</div>
+</div>
+
+<button id="wa-btn" onclick="kirimWA()">📲 Kirim Struk ke WhatsApp</button>
+<button id="clear-btn" onclick="clearCart()">🗑️ Kosongkan Keranjang</button>
+
+<script>
+const produk = [
+  { nama: "Narmada Tanggung 600ml", harga: 45000 },
+  { nama: "Narmada Botol Besar 1500ml", harga: 45000 },
+  { nama: "Narmada Cup 220ml", harga: 22500 },
+  { nama: "Narmada Galon", harga: 19000 },
+  { nama: "Galon Kosong + Isi Ulang", harga: 65000 },
+  { nama: "Narmada 330ml", harga: 42000 },
+  { nama: "Tisu", harga: 8000 },
+  { nama: "Nomos", harga: 4000 }
+];
+
+let keranjang = [];
+
+const grid = document.getElementById('product-grid');
+produk.forEach((p, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.innerHTML = `${p.nama}<small>Rp ${p.harga.toLocaleString('id-ID')}</small>`;
+  btn.onclick = () => tambahItem(i);
+  grid.appendChild(btn);
+});
+
+function tambahItem(i) {
+  const p = produk[i];
+  const ada = keranjang.find(x => x.nama === p.nama);
+  if (ada) ada.qty++;
+  else keranjang.push({ ...p, qty: 1 });
+  render();
+}
+
+function hapusItem(i) {
+  keranjang.splice(i, 1);
+  render();
+}
+
+function clearCart() {
+  if (keranjang.length && confirm("Kosongkan keranjang?")) {
+    keranjang = [];
+    render();
+  }
+}
+
+function render() {
+  const box = document.getElementById('cart-items');
+  box.innerHTML = '';
+  let total = 0;
+  if (keranjang.length === 0) {
+    box.innerHTML = '<p style="color:#999;font-size:13px;margin:0;">Belum ada item</p>';
+  }
+  keranjang.forEach((item, i) => {
+    const sub = item.harga * item.qty;
+    total += sub;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `<span><b>${item.qty}x</b> ${item.nama}<br><small style="color:#666;">Rp ${sub.toLocaleString('id-ID')}</small></span>
+                     <button onclick="hapusItem(${i})">×</button>`;
+    box.appendChild(div);
+  });
+  document.getElementById('total').innerText = 'Rp ' + total.toLocaleString('id-ID');
+  document.getElementById('wa-btn').style.display = keranjang.length ? 'block' : 'none';
+}
+
+function kirimWA() {
+  let teks = "*NOTA PEMBELIAN AIR NARMADA*\n";
+  teks += "NO HP 085955355245\n";
+  teks += "━━━━━━━━━━━━━━━━━━\n";
+  let total = 0;
+  keranjang.forEach(item => {
+    const sub = item.harga * item.qty;
+    total += sub;
+    teks += `${item.qty}x ${item.nama}\n   Rp ${item.harga.toLocaleString('id-ID')} = *Rp ${sub.toLocaleString('id-ID')}*\n`;
+  });
+  teks += "━━━━━━━━━━━━━━━━━━\n";
+  teks += `*GRAND TOTAL : Rp ${total.toLocaleString('id-ID')}*\n`;
+  teks += `Tanggal : ${new Date().toLocaleString('id-ID')}\n`;
+  teks += "\nTerima kasih sudah berbelanja 🙏";
+
+  const nomorWA = "6285955355245";
+  window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(teks)}`, '_blank');
+}
+</script>
+</body>
+</html>
